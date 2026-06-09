@@ -8,6 +8,9 @@ import {
   Delete,
   UseGuards,
   ParseIntPipe,
+  HttpCode,
+  HttpStatus,
+  Req,
 } from '@nestjs/common';
 import { VehiclesService } from './vehicles.service';
 import { CreateVehicleDto } from './dto/create-vehicle.dto';
@@ -20,8 +23,13 @@ export class VehiclesController {
   constructor(private readonly vehiclesService: VehiclesService) {}
 
   @Post()
-  async createVehicle(@Body() createVehicle: CreateVehicleDto) {
-    return this.vehiclesService.createVehicle(createVehicle);
+  async createVehicle(
+    @Body() createVehicle: CreateVehicleDto,
+    @Req() req: any,
+  ) {
+    const createdBy = req.user?.sub ?? req.user?.id;
+
+    return this.vehiclesService.createVehicle(createVehicle, createdBy);
   }
 
   @Get()
@@ -57,12 +65,14 @@ export class VehiclesController {
     return this.vehiclesService.updateVehicle(id, updateVehicle);
   }
 
-  @Delete(':id/soft')
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
   async softDeleteVehicle(@Param('id', ParseIntPipe) id: number) {
     return this.vehiclesService.softDeleteVehicle(id);
   }
 
   @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
   async removeVehicle(@Param('id', ParseIntPipe) id: number) {
     return this.vehiclesService.removeVehicle(id);
   }

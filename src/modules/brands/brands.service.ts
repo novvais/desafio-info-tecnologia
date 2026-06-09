@@ -2,6 +2,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { BrandsRepository } from '../brands/repositories/brands.repository';
 import { BrandEntity } from './entities/brand.entity';
@@ -12,10 +13,20 @@ import { UpdateBrandDto } from './dto/update-brand.dto';
 export class BrandsService {
   constructor(private readonly brandRepository: BrandsRepository) {}
 
-  async createBrand(createBrand: CreateBrandDto): Promise<BrandEntity> {
+  async createBrand(
+    createBrand: CreateBrandDto,
+    createdBy?: number,
+  ): Promise<BrandEntity> {
+    if (!createdBy) {
+      throw new UnauthorizedException('Authenticated user not found');
+    }
+
     await this.findBrandByName(createBrand.name);
 
-    const newBrand = await this.brandRepository.create(createBrand);
+    const newBrand = await this.brandRepository.create({
+      ...createBrand,
+      created_by: createdBy,
+    });
 
     return newBrand;
   }

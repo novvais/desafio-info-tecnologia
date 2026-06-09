@@ -15,7 +15,4 @@ export class CreateUserDto {
   @IsNotEmpty()
   @MaxLength(80)
   email: string;
-
-  @IsOptional()
-  created_by?: number;
 }

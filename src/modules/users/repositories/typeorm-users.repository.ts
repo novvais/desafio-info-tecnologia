@@ -62,7 +62,7 @@ export class TypeOrmUsersRepository implements UsersRepository {
   }
 
   async softDelete(id: number): Promise<void> {
-    await this.repository.update(id, { deleted_at: new Date() });
+    await this.repository.softDelete(id);
   }
 
   async remove(id: number): Promise<void> {

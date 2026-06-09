@@ -37,10 +37,22 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   }
 
   async invalidatePrefix(prefix: string): Promise<void> {
-    const keys = await this.redisClient.keys(prefix);
+    const stream = this.redisClient.scanStream({ match: prefix, count: 100 });
+
+    const keys: string[] = [];
+
+    await new Promise<void>((resolve, reject) => {
+      stream.on('data', (found: string[]) => keys.push(...found));
+      stream.on('end', resolve);
+      stream.on('error', reject);
+    });
 
     if (keys.length > 0) {
-      await this.redisClient.del(...keys);
+      const pipeline = this.redisClient.pipeline();
+
+      keys.forEach((key) => pipeline.del(key));
+
+      await pipeline.exec();
     }
   }
 }

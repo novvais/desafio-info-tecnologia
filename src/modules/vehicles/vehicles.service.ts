@@ -2,6 +2,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { CreateVehicleDto } from './dto/create-vehicle.dto';
 import { VehicleEntity } from './entities/vehicle.entity';
@@ -16,12 +17,18 @@ export class VehiclesService {
     private readonly redisService: RedisService,
   ) {}
 
-  async createVehicle(createVehicle: CreateVehicleDto): Promise<VehicleEntity> {
+  async createVehicle(
+    createVehicle: CreateVehicleDto,
+    createdBy?: number,
+  ): Promise<VehicleEntity> {
+    if (!createdBy)
+      throw new UnauthorizedException('Authenticated user not found');
+
     const [existingPlate, existingRenavam, existingChassis] = await Promise.all(
       [
         this.vehicleRepository.findByPlate(createVehicle.license_plate),
         this.vehicleRepository.findByRenavam(createVehicle.renavam),
-        this.vehicleRepository.findByChassis(createVehicle.chassis),
+        this.vehicleRepository.findByChassIs(createVehicle.chassis),
       ],
     );
 
@@ -34,7 +41,10 @@ export class VehiclesService {
     if (existingChassis)
       throw new ConflictException('Chassis already registered');
 
-    const newVehicle = await this.vehicleRepository.create(createVehicle);
+    const newVehicle = await this.vehicleRepository.create({
+      ...createVehicle,
+      created_by: createdBy,
+    });
 
     await this.redisService.invalidatePrefix('vehicles:*');
 
@@ -62,7 +72,7 @@ export class VehiclesService {
             )
           : Promise.resolve(null),
         updateVehicle.chassis
-          ? this.vehicleRepository.findByChassisExcludeId(
+          ? this.vehicleRepository.findByChassIsExcludeId(
               updateVehicle.chassis,
               id,
             )
@@ -162,7 +172,7 @@ export class VehiclesService {
 
     if (cached) return cached;
 
-    const vehicle = await this.vehicleRepository.findByChassis(chassis);
+    const vehicle = await this.vehicleRepository.findByChassIs(chassis);
 
     if (!vehicle) throw new NotFoundException('Vehicle not found');
 

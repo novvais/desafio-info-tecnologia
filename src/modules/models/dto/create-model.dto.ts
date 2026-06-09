@@ -9,7 +9,4 @@ export class CreateModelDto {
   @IsInt()
   @IsNotEmpty()
   brand_id: number;
-
-  @IsOptional()
-  created_by?: number;
 }

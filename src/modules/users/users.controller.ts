@@ -8,6 +8,7 @@ import {
   Delete,
   UseGuards,
   ParseIntPipe,
+  Req,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -20,8 +21,10 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Post()
-  async createUser(@Body() createUser: CreateUserDto) {
-    return this.usersService.createUser(createUser);
+  async createUser(@Body() createUser: CreateUserDto, @Req() req: any) {
+    const createdBy = req.user?.sub ?? req.user?.id;
+
+    return this.usersService.createUser(createUser, createdBy);
   }
 
   @Get(':id')

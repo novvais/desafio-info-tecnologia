@@ -74,10 +74,10 @@ describe('VehiclesService', () => {
       findById: jest.fn(),
       findByPlate: jest.fn(),
       findByRenavam: jest.fn(),
-      findByChassis: jest.fn(),
+      findByChassIs: jest.fn(),
       findByPlateExcludeId: jest.fn(),
       findByRenavamExcludeId: jest.fn(),
-      findByChassisExcludeId: jest.fn(),
+      findByChassIsExcludeId: jest.fn(),
       softDelete: jest.fn(),
       remove: jest.fn(),
     };
@@ -115,26 +115,30 @@ describe('VehiclesService', () => {
       year: '2026',
       model_id: 1,
     };
+    const createdBy = 1;
 
     it('should create a vehicle and invalidate cache', async () => {
       repository.findByPlate.mockResolvedValue(null);
       repository.findByRenavam.mockResolvedValue(null);
-      repository.findByChassis.mockResolvedValue(null);
+      repository.findByChassIs.mockResolvedValue(null);
       repository.create.mockResolvedValue(mockVehicleEntity);
 
-      const result = await service.createVehicle(createDto);
+      const result = await service.createVehicle(createDto, createdBy);
 
       expect(result).toEqual(mockVehicleEntity);
-      expect(repository.create).toHaveBeenCalledWith(createDto);
+      expect(repository.create).toHaveBeenCalledWith({
+        ...createDto,
+        created_by: createdBy,
+      });
       expect(redisService.invalidatePrefix).toHaveBeenCalledWith('vehicles:*');
     });
 
     it('should throw ConflictException if license plate exists', async () => {
       repository.findByPlate.mockResolvedValue(mockVehicleEntity);
       repository.findByRenavam.mockResolvedValue(null);
-      repository.findByChassis.mockResolvedValue(null);
+      repository.findByChassIs.mockResolvedValue(null);
 
-      await expect(service.createVehicle(createDto)).rejects.toThrow(
+      await expect(service.createVehicle(createDto, createdBy)).rejects.toThrow(
         ConflictException,
       );
     });
@@ -142,9 +146,9 @@ describe('VehiclesService', () => {
     it('should throw ConflictException if renavam exists', async () => {
       repository.findByPlate.mockResolvedValue(null);
       repository.findByRenavam.mockResolvedValue(mockVehicleEntity);
-      repository.findByChassis.mockResolvedValue(null);
+      repository.findByChassIs.mockResolvedValue(null);
 
-      await expect(service.createVehicle(createDto)).rejects.toThrow(
+      await expect(service.createVehicle(createDto, createdBy)).rejects.toThrow(
         ConflictException,
       );
     });
@@ -152,9 +156,9 @@ describe('VehiclesService', () => {
     it('should throw ConflictException if chassis exists', async () => {
       repository.findByPlate.mockResolvedValue(null);
       repository.findByRenavam.mockResolvedValue(null);
-      repository.findByChassis.mockResolvedValue(mockVehicleEntity);
+      repository.findByChassIs.mockResolvedValue(mockVehicleEntity);
 
-      await expect(service.createVehicle(createDto)).rejects.toThrow(
+      await expect(service.createVehicle(createDto, createdBy)).rejects.toThrow(
         ConflictException,
       );
     });
@@ -178,10 +182,9 @@ describe('VehiclesService', () => {
 
       expect(result).toEqual([mockVehicleEntity]);
       expect(repository.findMany).toHaveBeenCalled();
-      expect(redisService.set).toHaveBeenCalledWith(
-        'vehicles:all',
-        [mockVehicleEntity],
-      );
+      expect(redisService.set).toHaveBeenCalledWith('vehicles:all:1:20', [
+        mockVehicleEntity,
+      ]);
     });
   });
 
@@ -193,7 +196,7 @@ describe('VehiclesService', () => {
     it('should update vehicle and invalidate cache', async () => {
       repository.findById.mockResolvedValue(mockVehicleEntity);
       repository.findByPlateExcludeId.mockResolvedValue(null);
-      
+
       const updatedEntity = { ...mockVehicleEntity, ...updateDto };
       repository.update.mockResolvedValue(updatedEntity);
 

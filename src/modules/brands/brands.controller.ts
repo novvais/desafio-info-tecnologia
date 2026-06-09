@@ -8,6 +8,7 @@ import {
   Delete,
   UseGuards,
   ParseIntPipe,
+  Req,
 } from '@nestjs/common';
 import { BrandsService } from './brands.service';
 import { CreateBrandDto } from './dto/create-brand.dto';
@@ -20,8 +21,10 @@ export class BrandsController {
   constructor(private readonly brandsService: BrandsService) {}
 
   @Post()
-  async createBrand(@Body() createBrand: CreateBrandDto) {
-    return this.brandsService.createBrand(createBrand);
+  async createBrand(@Body() createBrand: CreateBrandDto, @Req() req: any) {
+    const createdBy = req.user?.sub ?? req.user?.id;
+
+    return this.brandsService.createBrand(createBrand, createdBy);
   }
 
   @Get()

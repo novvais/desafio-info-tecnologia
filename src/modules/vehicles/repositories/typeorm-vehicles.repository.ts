@@ -43,7 +43,7 @@ export class TypeOrmVehiclesRepository implements VehiclesRepository {
   async findByPlate(license_plate: string): Promise<VehicleEntity | null> {
     return this.repository.findOne({
       where: { license_plate },
-      relations: { model: true },
+      relations: { model: { brand: true } },
     });
   }
 
@@ -53,7 +53,7 @@ export class TypeOrmVehiclesRepository implements VehiclesRepository {
     return vehicle;
   }
 
-  async findByChassis(chassis: string): Promise<VehicleEntity | null> {
+  async findByChassIs(chassis: string): Promise<VehicleEntity | null> {
     const vehicle = await this.repository.findOneBy({ chassis });
 
     return vehicle;
@@ -81,7 +81,7 @@ export class TypeOrmVehiclesRepository implements VehiclesRepository {
     return existsVehicle;
   }
 
-  async findByChassisExcludeId(
+  async findByChassIsExcludeId(
     chassis: string,
     id: number,
   ): Promise<VehicleEntity | null> {
@@ -93,7 +93,7 @@ export class TypeOrmVehiclesRepository implements VehiclesRepository {
   }
 
   async softDelete(id: number): Promise<void> {
-    await this.repository.update(id, { deleted_at: new Date() });
+    await this.repository.softDelete(id);
   }
 
   async remove(id: number): Promise<void> {

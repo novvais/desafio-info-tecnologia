@@ -1,7 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ModelEntity } from './entities/model.entity';
 import { ModelsRepository } from './repositories/models.repository';
-import { model } from 'mongoose';
 import { CreateModelDto } from './dto/create-model.dto';
 import { UpdateModelDto } from './dto/update-model.dto';
 import { BrandsRepository } from '../brands/repositories/brands.repository';
@@ -13,10 +16,20 @@ export class ModelsService {
     private readonly brandRepository: BrandsRepository,
   ) {}
 
-  async createModel(createModel: CreateModelDto): Promise<ModelEntity> {
-    this.brandRepository.findById(createModel.brand_id);
+  async createModel(
+    createModel: CreateModelDto,
+    createdBy?: number,
+  ): Promise<ModelEntity> {
+    if (!createdBy) {
+      throw new UnauthorizedException('Authenticated user not found');
+    }
 
-    const newModel = await this.modelRepository.create(createModel);
+    await this.brandRepository.findById(createModel.brand_id);
+
+    const newModel = await this.modelRepository.create({
+      ...createModel,
+      created_by: createdBy,
+    });
 
     return newModel;
   }
@@ -26,7 +39,7 @@ export class ModelsService {
     updateModel: UpdateModelDto,
   ): Promise<ModelEntity> {
     if (updateModel.brand_id) {
-      this.brandRepository.findById(updateModel.brand_id);
+      await this.brandRepository.findById(updateModel.brand_id);
 
       const updatedModel = await this.modelRepository.update(id, updateModel);
 

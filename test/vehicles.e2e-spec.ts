@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import * as request from 'supertest';
+import request from 'supertest';
 import { VehiclesModule } from '../src/modules/vehicles/vehicles.module';
 import { VehiclesService } from '../src/modules/vehicles/vehicles.service';
 import { JwtAuthGuard } from '../src/modules/auth/guards/jwt-auth.guard';

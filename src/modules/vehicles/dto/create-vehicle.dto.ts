@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsPositive, IsString, Matches, MaxLength, Min } from 'class-validator';
 
 export class CreateVehicleDto {
   @IsString()
@@ -18,14 +18,11 @@ export class CreateVehicleDto {
 
   @IsString()
   @IsNotEmpty()
-  @Min(0)
   @MaxLength(4)
+  @Matches(/^\d{4}$/, { message: 'year must be a 4-digit number' })
   year: string;
 
   @IsInt()
-  @IsNotEmpty()
+  @IsPositive()
   model_id: number;
-
-  @IsOptional()
-  created_by?: number;
 }

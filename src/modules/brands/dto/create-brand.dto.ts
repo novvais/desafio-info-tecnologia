@@ -5,7 +5,4 @@ export class CreateBrandDto {
   @IsNotEmpty()
   @MaxLength(50)
   name: string;
-
-  @IsOptional()
-  created_by?: number;
 }

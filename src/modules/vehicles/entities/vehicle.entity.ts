@@ -6,6 +6,7 @@ import {
   UpdateDateColumn,
   ManyToOne,
   JoinColumn,
+  DeleteDateColumn,
 } from 'typeorm';
 import { ModelEntity } from '../../models/entities/model.entity';
 import { UserEntity } from '../../users/entities/user.entity';
@@ -39,7 +40,7 @@ export class VehicleEntity {
   @UpdateDateColumn({ type: 'datetime2', default: () => 'CURRENT_TIMESTAMP' })
   updated_at: Date;
 
-  @Column({ type: 'datetime2', nullable: true })
+  @DeleteDateColumn({ type: 'datetime2', nullable: true })
   deleted_at: Date;
 
   @ManyToOne(() => ModelEntity, (model) => model.vehicles, {
